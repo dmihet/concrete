@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>ConcreteAmp - Transparent Live</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+        
+        body { 
+            background: #000; 
+            font-family: 'Space Mono', monospace; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            color: #eee; 
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Fundal Dinamic cu Fade */
+        #bg-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        .bg-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 2s ease-in-out;
+        }
+
+        /* Panoul de Beton Transparent (Glassmorphism) */
+        .concrete-panel {
+            background-color: rgba(68, 68, 68, 0.6); /* Semi-transparent */
+            background-image: url('https://www.transparenttextures.com/patterns/concrete-wall.png');
+            backdrop-filter: blur(12px); /* Efect de sticlă mată */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            width: 480px;
+            padding: 20px;
+            user-select: none;
+            border-radius: 8px;
+        }
+
+        .lcd-display {
+            background: rgba(15, 19, 15, 0.8);
+            color: #00ff41;
+            border: 2px inset rgba(255,255,255,0.1);
+            height: 80px;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .eq-grid {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(0,0,0,0.5);
+            height: 200px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+        }
+
+        .eq-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 100%;
+            position: relative;
+        }
+
+        input[type=range].vertical-eq {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 120px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            outline: none;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            cursor: pointer;
+        }
+
+        input[type=range].vertical-eq::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 10px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,255,65,0.5);
+            border-radius: 1px;
+        }
+
+        .freq-label {
+            position: absolute;
+            bottom: 8px;
+            font-size: 9px;
+            color: rgba(255,255,255,0.5);
+        }
+
+        #search { 
+            background: rgba(0,0,0,0.4); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            color: #00ff41; 
+            width: 100%; 
+            padding: 10px; 
+            font-size: 12px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+        
+        #results {
+            background: rgba(0,0,0,0.3);
+            height: 120px;
+            overflow-y: auto;
+            font-size: 11px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .station-item { padding: 6px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .station-item:hover { background: rgba(0, 255, 65, 0.2); }
+    </style>
+</head>
+<body>
+
+<div id="bg-container">
+    <div id="bg1" class="bg-layer" style="opacity: 1;"></div>
+    <div id="bg2" class="bg-layer" style="opacity: 0;"></div>
+</div>
+
+<div class="concrete-panel">
+    <div class="lcd-display">
+        <div>
+            <div id="status" class="text-[9px] uppercase tracking-widest opacity-50">Streaming</div>
+            <div id="station-name" class="text-sm font-bold truncate w-64 uppercase text-green-400">Select Station</div>
+        </div>
+        <div id="timer" class="text-3xl font-bold">00:00</div>
+    </div>
+
+    <div class="eq-grid">
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="60"><span class="freq-label">60</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="170"><span class="freq-label">170</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="310"><span class="freq-label">310</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="1000"><span class="freq-label">1K</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="3000"><span class="freq-label">3K</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="6000"><span class="freq-label">6K</span></div>
+        <div class="eq-column"><input type="range" class="vertical-eq" min="-12" max="12" value="0" data-freq="14000"><span class="freq-label">14K</span></div>
+    </div>
+
+    <div>
+        <input type="text" id="search" placeholder="Search Radio-Browser..." autocomplete="off">
+        <div id="results"></div>
+    </div>
+</div>
+
+<script>
+    // --- LOGICA DE FUNDAL (Dinamica la 5 minute) ---
+    const bgLayers = [document.getElementById('bg1'), document.getElementById('bg2')];
+    let currentLayer = 0;
+
+    function updateBackground() {
+        const nextLayer = 1 - currentLayer;
+        // Folosim un timestamp pentru a forța o imagine nouă de la Unsplash
+        const imgUrl = `https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1920&q=80&sig=${Math.random()}`;
+        
+        bgLayers[nextLayer].style.backgroundImage = `url('${imgUrl}')`;
+        
+        setTimeout(() => {
+            bgLayers[nextLayer].style.opacity = 1;
+            bgLayers[currentLayer].style.opacity = 0;
+            currentLayer = nextLayer;
+        }, 1000); // Așteptăm să se încarce puțin imaginea înainte de fade
+    }
+
+    setInterval(updateBackground, 300000); // 5 minute
+    updateBackground(); // Inițializare
+
+    // --- LOGICA AUDIO & EQ ---
+    const audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    let audioCtx, source, filters = {};
+
+    function setupAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        source = audioCtx.createMediaElementSource(audio);
+        const freqList = [60, 170, 310, 1000, 3000, 6000, 14000];
+        let lastNode = source;
+
+        freqList.forEach(freq => {
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = "peaking";
+            filter.frequency.value = freq;
+            filter.gain.value = 0;
+            filter.Q.value = 1.2;
+            lastNode.connect(filter);
+            lastNode = filter;
+            filters[freq] = filter;
+        });
+        lastNode.connect(audioCtx.destination);
+    }
+
+    document.querySelectorAll('.vertical-eq').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+            setupAudio();
+            if (filters[e.target.dataset.freq]) filters[e.target.dataset.freq].gain.value = e.target.value;
+        });
+    });
+
+    // --- CĂUTARE STAȚII ---
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('keypress', async (e) => {
+        if (e.key === 'Enter') {
+            const res = await fetch(`https://de1.api.radio-browser.info/json/stations/byname/${encodeURIComponent(searchInput.value)}`);
+            const data = await res.json();
+            const container = document.getElementById('results');
+            container.innerHTML = '';
+            data.slice(0, 30).forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'station-item';
+                div.innerText = s.name;
+                div.onclick = () => {
+                    setupAudio();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    audio.src = s.url_resolved;
+                    audio.play();
+                    document.getElementById('station-name').innerText = s.name;
+                };
+                container.appendChild(div);
+            });
+        }
+    });
+
+    setInterval(() => {
+        if (!audio.paused) {
+            const m = Math.floor(audio.currentTime / 60);
+            const s = Math.floor(audio.currentTime % 60);
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }
+    }, 1000);
+</script>
+
+</body>
+</html>
